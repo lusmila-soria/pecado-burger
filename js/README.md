@@ -18,4 +18,18 @@ Gastronomía / Hamburguesería artesanal.
 - Spinner simulado mientras se procesa la confirmación del pedido.
 - JavaScript organizado con ES Modules (`type="module"`).
 
+## Organización de archivos JavaScript
 
+- `datos.js`: catálogo de productos.
+- `productos.js`: búsqueda, filtros y consulta de productos.
+- `carrito.js`: operaciones y persistencia del carrito.
+- `favoritos.js`: operaciones y persistencia de favoritos.
+- `formulario.js`: validación y confirmación del pedido.
+- `ui.js`: renderizado, notificaciones y tema visual.
+- `helpers.js`: funciones auxiliares, debounce y acceso seguro a `localStorage`.
+- `main.js`: punto de entrada; conecta los módulos y registra los eventos.
+
+## Cómo ejecutar el proyecto
+1. Descargar o clonar el repositorio.
+2. Abrir la carpeta del proyecto en Visual Studio Code.
+3. Ejecutar `index.html` mediante la extensión **Live Server**. Se utiliza `type="module"`, por eso se recomienda abrirlo desde un servidor local y no directamente como archivo.
