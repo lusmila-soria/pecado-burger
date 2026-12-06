@@ -22,15 +22,18 @@ const inputDireccion      = document.querySelector("#inputDireccion");
 
 // ============ ESTADO DE LA APLICACIÓN Y PERSISTENCIA ============
 
+//aray que almacena los productos
 let carrito   = [];
 let favoritos = new Set();
 
+//crea un objeto con 3 propiedades
 const STORAGE = {
   CARRITO:   "pecado_carrito",
   FAVORITOS: "pecado_favoritos",
   TEMA:      "pecado_tema"
 };
 
+//gurda en el carrito lo que almacena el navegador
 function cargarCarrito() {
   try {
     const datos = JSON.parse(localStorage.getItem(STORAGE.CARRITO));
@@ -39,10 +42,13 @@ function cargarCarrito() {
     carrito = [];
   }
 }
+
+//
 function guardarCarrito() {
   localStorage.setItem(STORAGE.CARRITO, JSON.stringify(carrito));
 }
 
+// identifica los favoritos 
 function cargarFavoritos() {
   try {
     const datos = JSON.parse(localStorage.getItem(STORAGE.FAVORITOS));
@@ -51,14 +57,18 @@ function cargarFavoritos() {
     favoritos = new Set();
   }
 }
+
+//guarda los favoritos
 function guardarFavoritos() {
   localStorage.setItem(STORAGE.FAVORITOS, JSON.stringify([...favoritos]));
 }
 
+//moneda que trabaja (argentina)
 function formatoPrecio(numero) {
   return "$" + numero.toLocaleString("es-AR");
 }
 
+//recibe producto devuelve precio
 function precioUnitario(item) {
   return item.precioBase;
 }
@@ -66,6 +76,7 @@ function precioUnitario(item) {
 
 // ============ RENDER DEL CATÁLOGO ============
 
+//funcion que recibe un parametro
 function cardProducto(p) {
   const esFavorito = favoritos.has(p.id);
   const etiquetaHTML = p.etiqueta
@@ -96,7 +107,7 @@ function cardProducto(p) {
   </div>`;
 }
 
-// Filtra por categoría y favoritos (sin buscador)
+// funcion muestra  los productos
 function renderProductos() {
   const cat   = filtroCategoria.value;
 
@@ -110,6 +121,7 @@ function renderProductos() {
   sinResultados.classList.toggle("d-none", lista.length > 0);
 }
 
+//carga las catgorias categorias
 function cargarCategorias() {
   const categorias = [...new Set(productos.map((p) => p.categoria))];
   categorias.forEach((c) => {
@@ -123,10 +135,12 @@ function cargarCategorias() {
 
 // ============ CARRITO ============
 
+//clave para identificar producto
 function generarKey(productoId) {
   return `${productoId}`;
 }
 
+//funcion agregar al carrito
 function agregarAlCarrito(id) {
   const producto = productos.find((p) => p.id === id);
   if (!producto) return;
@@ -152,6 +166,7 @@ function agregarAlCarrito(id) {
   mostrarToast(`<strong>${producto.nombre}</strong> agregado al pedido.`);
 }
 
+//aumenta cantidad de producto
 function aumentarCantidad(key) {
   const item = carrito.find((i) => i.key === key);
   if (item) item.cantidad++;
@@ -159,6 +174,7 @@ function aumentarCantidad(key) {
   renderCarrito();
 }
 
+//disminuye cantidad del producto
 function disminuirCantidad(key) {
   const item = carrito.find((i) => i.key === key);
   if (!item) return;
@@ -171,6 +187,7 @@ function disminuirCantidad(key) {
   renderCarrito();
 }
 
+//elimina producto del carrito
 function eliminarDelCarrito(key) {
   carrito = carrito.filter((i) => i.key !== key);
   guardarCarrito();
@@ -178,6 +195,7 @@ function eliminarDelCarrito(key) {
   mostrarToast("Producto eliminado del pedido.", "error");
 }
 
+//vacia el carrito
 function vaciarCarrito() {
   if (carrito.length === 0) return;
   carrito = [];
@@ -186,6 +204,7 @@ function vaciarCarrito() {
   mostrarToast("Pedido vaciado.", "error");
 }
 
+//funcion visual dentro del carrito
 function itemCarritoHTML(item) {
   const unitario = precioUnitario(item);
   const subtotal = unitario * item.cantidad;
@@ -215,6 +234,7 @@ function itemCarritoHTML(item) {
   </div>`;
 }
 
+//funcion visual carrito
 function renderCarrito() {
   if (carrito.length === 0) {
     listaCarrito.innerHTML = `
@@ -231,6 +251,7 @@ function renderCarrito() {
   actualizarBadges();
 }
 
+//funcion de indicadores
 function actualizarBadges() {
   const totalItems = carrito.reduce((s, i) => s + i.cantidad, 0);
   contadorCarrito.textContent = totalItems;
@@ -243,6 +264,7 @@ function actualizarBadges() {
 
 // ============ FAVORITOS ============
 
+//funcion favoritos
 function toggleFavorito(id) {
   const producto = productos.find((p) => p.id === id);
   if (!producto) return;
@@ -263,6 +285,7 @@ function toggleFavorito(id) {
 
 // ============ NOTIFICACIONES Y MODO OSCURO ============
 
+// funcion MostrarToast (notificacion)
 function mostrarToast(mensaje, tipo = "exito") {
   const el = document.createElement("div");
   el.className = `toast align-items-center text-bg-${tipo === "error" ? "danger" : "success"} border-0`;
@@ -279,6 +302,7 @@ function mostrarToast(mensaje, tipo = "exito") {
   el.addEventListener("hidden.bs.toast", () => el.remove());
 }
 
+//funcion del tema oscuro, claro
 function aplicarTema(tema) {
   document.documentElement.setAttribute("data-bs-theme", tema);
   const icono = btnTema.querySelector("i");
@@ -293,6 +317,7 @@ function cargarTema() {
 
 // ============ EVENTOS Y DELEGACIÓN ============
 
+//eventos del carrito(click)
 contenedorProductos.addEventListener("click", (e) => {
   const boton = e.target.closest("[data-action]");
   if (!boton) return;
@@ -306,6 +331,7 @@ contenedorProductos.addEventListener("click", (e) => {
   if (accion === "favorito") toggleFavorito(id);
 });
 
+//lista del carrito
 listaCarrito.addEventListener("click", (e) => {
   const boton = e.target.closest("[data-action]");
   if (!boton) return;
@@ -317,23 +343,27 @@ listaCarrito.addEventListener("click", (e) => {
   if (accion === "eliminar")  eliminarDelCarrito(key);
 });
 
-// Filtros de categoría y favoritos (sin buscador)
+// Filtros de categoría y favoritos 
 filtroCategoria.addEventListener("change", renderProductos);
 soloFavoritos.addEventListener("change", renderProductos);
 
+//boton favorito
 btnFavoritos.addEventListener("click", () => {
   soloFavoritos.checked = !soloFavoritos.checked;
   renderProductos();
   document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
 });
 
+//boton tema
 btnTema.addEventListener("click", () => {
   const actual = document.documentElement.getAttribute("data-bs-theme");
   aplicarTema(actual === "dark" ? "light" : "dark");
 });
 
+//boton vaciar
 btnVaciar.addEventListener("click", vaciarCarrito);
 
+//boton finalizar compra
 btnFinalizar.addEventListener("click", () => {
   if (carrito.length === 0) {
     mostrarToast("El pedido está vacío.", "error");
@@ -351,6 +381,7 @@ document.querySelectorAll('input[name="entrega"]').forEach((radio) => {
   });
 });
 
+//forrmulario de pedido
 formCheckout.addEventListener("submit", (e) => {
   e.preventDefault();
   formCheckout.classList.add("was-validated");
